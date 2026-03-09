@@ -1,0 +1,32 @@
+---
+description: Cursor-specific: sessionStart, stop, sessionEnd
+alwaysApply: true
+---
+
+# MemoryX: Cursor Event Behavior (Cursor-only)
+
+This file defines **Cursor-specific** behavior only. Tool names, when to call them in general, and save_memory content/metadata schema are in the generic MemoryX rule file. Here: session lifecycle (sessionStart, stop, sessionEnd).
+
+When the situations below occur, follow the corresponding behavior.
+
+## sessionStart (new conversation)
+- The **sessionStart** hook tells you this is a **new session** and explains MemoryX **retrieval levels**:
+  - **When searching**: Start with **Level 1 (broad)** — search_memory with a high-level query + category, or list_memory with a larger limit; then use Level 2 (observation_type, concepts) or Level 3 (search_memory_graph by entity) as needed to narrow. See the generic rule file memoryx.mdc for the full "Retrieval levels" section.
+  - **When saving**: Fill category, observation_type/concepts, and entity names in content by level so future retrieval is accurate. Same reference: memoryx.mdc.
+- Follow that context: when you need prior context, use Level 1 first, then narrow. **Actively** call **save_memory** when you complete tasks or learn gotchas, and write by level so future search is accurate.
+
+## Stop / sessionEnd — Memory reminder plan
+
+When the **stop** or **sessionEnd** lifecycle runs, behave as below. The goal is to persist what matters so the next session or agent does not repeat mistakes and can resume from context.
+
+| Event | Meaning | What to save (call **save_memory** with) |
+|-------|---------|------------------------------------------|
+| **stop**, `status=completed` | Normal completion | Summarize this round: key points, decisions, important changes, gotchas → call **save_memory**. |
+| **stop**, `status=aborted` | User unsatisfied / aborted | Save user's real requirements/preferences and what went wrong → so next time don't repeat. |
+| **stop**, `status=error` | Error exit | After fixing in the next round, must save: what went wrong and how it was fixed (gotcha/solution). |
+| **sessionEnd** | Conversation/window closed | At next session start: if last session had important work or errors were fixed, do one **save_memory** (summary or fix content). |
+
+- **stop (completed)**: Before normal end, call **save_memory** with this round's key points, decisions, important code/file changes, and gotchas so later sessions and agents can resume.
+- **stop (aborted)**: When the user aborts, save their real requirements/preferences and "what went wrong / didn't meet expectations" so you don't repeat the same mistakes.
+- **stop (error)**: On error exit you may not finish writing memory this round; after fixing in the next round, do one **save_memory** describing what went wrong and how it was fixed (use observation_type gotcha / problem-solution).
+- **sessionEnd**: After the conversation or window closes, at the next **sessionStart**: if the previous session had important conclusions or fixed errors, do one **save_memory** first (summary or fix content), then continue.

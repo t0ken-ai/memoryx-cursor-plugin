@@ -1,0 +1,14 @@
+{
+  "name": "memoryx-cursor-plugin",
+  "version": "0.1.0",
+  "description": "MemoryX for Cursor: rules + metadata. MCP and hooks (sessionStart, preCompact, postToolUse) via @t0ken.ai/memoryx-mcp-server. Call search_memory/save_memory proactively.",
+  "author": {
+    "name": "MemoryX Team"
+  },
+  "license": "MIT",
+  "keywords": ["memory", "mcp", "cursor", "context", "recall"],
+  "logo": "assets/logo.svg",
+  "rules": "rules/",
+  "hooks": "hooks/hooks.json",
+  "mcpServers": ".mcp.json"
+}

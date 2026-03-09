@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "memoryx": {
+      "command": "npx",
+      "args": ["-y", "@t0ken.ai/memoryx-mcp-server"]
+    }
+  }
+}

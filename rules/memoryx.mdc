@@ -1,0 +1,62 @@
+---
+description: When to call MemoryX MCP tools (save_memory / search_memory / search_memory_graph)
+alwaysApply: true
+---
+
+# MemoryX: You MUST Call MCP Tools (generic)
+
+These rules apply wherever MemoryX MCP is available. **You must call the following tools proactively**; do not skip them. In Cursor, also follow the Cursor-specific rule file for session lifecycle (sessionStart, stop, sessionEnd).
+
+## Tool Names (MCP)
+- **search_memory** — Semantic search and graph-related memories; optional `entity_name` for graph expansion. Filter by `categories`, `tags`, `observation_types`, `concepts`.
+- **search_memory_graph** — Look up memories by entity (file path, class name, method, etc.); `entity_name` is required
+- **save_memory** — Save one atomic fact; params `content`, `metadata` (see below). Server stores multiple dimensions for later filter/recall.
+- **list_memory** — List memories by time; supports same filters as search. **delete_memory** — Use id from search_memory/list_memory to delete
+
+## When You MUST Call search_memory / search_memory_graph
+- **Before** answering questions about **user preferences, project context, or past work**: call **search_memory** first (or **search_memory_graph** when querying by entity), then answer from the results.
+- When the user asks "last time", "before", "we", "do you remember", "did you note": call **search_memory** first.
+- When the user asks "memories about X" or "which file we changed": use **search_memory_graph** with `entity_name` set to the file/class/method etc.
+
+## Retrieval levels — when searching vs when saving
+
+MemoryX has **three retrieval levels**. When **searching**, choose scope by level; when **saving**, fill the dimensions that match each level so future retrieval is accurate.
+
+### When searching
+
+- **Level 1 — Broad (topic / category)**  
+  Use this first when you need to restore context (e.g. new session). Call **search_memory** with a high-level query (e.g. "project decisions, architecture, main features") and/or filter by **categories** (reflective, procedural, semantic, episodic, emotional); or call **list_memory** with a larger `limit` (e.g. 20–30) to see recent context. Get the big picture, then narrow.
+- **Level 2 — Medium (type / concept)**  
+  When you know the kind of info you need: filter by **observation_type** (decision, bugfix, feature, refactor, change, discovery) or **concepts** (gotcha, pattern, problem-solution). Good for "why we did X" or past gotchas.
+- **Level 3 — Narrow (entity)**  
+  When you need memories for a **specific code unit** (file, class, method): call **search_memory_graph** with **entity_name** set to the file path, class name, or method name. Most precise.
+
+**Summary**: New session or "need more context" → start with Level 1 (broad); then use Level 2 or 3 as needed to narrow.
+
+### When saving
+
+**Write by level so search is accurate.** When calling **save_memory**, fill the dimensions that match each level:
+
+- **Level 1**: **metadata.category** is required (semantic | episodic | procedural | emotional | reflective) so memories can be pulled by topic/type.
+- **Level 2**: For code-, decision-, or gotcha-related facts, fill **metadata.observation_type** (bugfix, feature, refactor, change, discovery, decision) and **metadata.concepts** (e.g. gotcha, problem-solution) so you can filter by type/concept later.
+- **Level 3**: When the memory is tied to a **specific file/class/method**, put those names in **content** (file path, class name, method name) so **search_memory_graph** can recall by entity.
+
+## When You MUST Call save_memory
+- **After completing a task** (code change, bugfix, docs): call **save_memory** with a short summary (what was done, key files, important decisions), then continue or finish.
+- When the user says "remember this", "don't forget", "note this": call **save_memory** immediately.
+- When the user states a preference (like/dislike/usually/habit): call **save_memory** immediately.
+- When making important technical/design decisions (architecture, tech choice, API design): call **save_memory** immediately.
+- Before ending a long session: summarize in about 10 sentences (key points, decisions, important code/file changes, gotchas) and call **save_memory**.
+
+## save_memory Content Rules
+- One atomic fact per call; use multiple calls for multiple facts.
+- **Dates**: Include a date in content only when the fact is about an event or when something happened (use YYYY-MM-DD). Omit dates for timeless facts (preferences, how-it-works, definitions); the server already stores created_at.
+- Avoid "it", "this", "that"; use concrete names (file, class, feature).
+
+## save_memory metadata (multiple dimensions — server stores and supports filter/recall)
+- **metadata.category** (required): one of semantic | episodic | procedural | emotional | reflective.
+- **metadata.observation_type** (optional, for code): one of bugfix | feature | refactor | change | discovery | decision.
+- **metadata.concepts** (optional): string array — how-it-works | why-it-exists | what-changed | problem-solution | gotcha | pattern | trade-off. Do not put observation_type values inside concepts.
+- **metadata.tags** (optional): string array; server stores and supports filter/recall by tags in search_memory/list_memory.
+
+Save according to the retrieval levels above (category + observation_type/concepts + entity in content when relevant) so that future search is accurate.

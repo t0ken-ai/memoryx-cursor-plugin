@@ -1,0 +1,8 @@
+{
+  "name": "memoryx-cursor-plugin",
+  "version": "0.1.0",
+  "description": "MemoryX for Cursor: rules and metadata only. MCP and hooks run via @t0ken.ai/memoryx-mcp-server.",
+  "keywords": ["memory", "mcp", "cursor", "context", "recall"],
+  "author": "MemoryX Team",
+  "license": "MIT"
+}

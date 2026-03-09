@@ -1,0 +1,20 @@
+{
+  "hooks": {
+    "sessionStart": [
+      {
+        "command": "npx -y @t0ken.ai/memoryx-mcp-server --hook=session-start"
+      }
+    ],
+    "preCompact": [
+      {
+        "command": "npx -y @t0ken.ai/memoryx-mcp-server --hook=pre-compact"
+      }
+    ],
+    "postToolUse": [
+      {
+        "command": "npx -y @t0ken.ai/memoryx-mcp-server --hook=post-tool-use",
+        "matcher": "git\\s+(push|merge|tag)|gh\\s+pr\\s+create|glab\\s+mr\\s+create"
+      }
+    ]
+  }
+}
